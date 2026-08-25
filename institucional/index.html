@@ -36,6 +36,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     @keyframes privateCareFade { from { opacity: 0; } to { opacity: 1; } }
     @keyframes privateCareCard { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .private-care-modal { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(6,5,4,0.72); backdrop-filter: blur(10px); animation: privateCareFade .24s ease forwards; }
+    .private-care-backdrop { position: absolute; inset: 0; border: 0; padding: 0; background: transparent; cursor: default; }
     .private-care-card { position: relative; width: min(100%, 460px); padding: clamp(24px,4vw,32px); border: 1px solid rgba(205,164,78,0.2); border-radius: 8px; background: linear-gradient(145deg, rgba(18,15,10,0.98), rgba(9,8,6,0.98)); box-shadow: 0 26px 80px rgba(0,0,0,0.42); animation: privateCareCard .28s ease forwards; }
     .private-care-close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border: 1px solid rgba(205,164,78,0.26); border-radius: 50%; background: rgba(205,164,78,0.08); color: #d7c187; font-size: 20px; line-height: 1; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease; }
     .private-care-close:hover { background: rgba(205,164,78,0.16); border-color: rgba(205,164,78,0.42); color: #f0d68c; }
@@ -226,14 +227,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div style="background:#060504; color:#f2ede2; font-family:'General Sans',sans-serif; overflow-x:hidden; position:relative;">
 
   <sc-if value="{{ showPrivateCareModal }}">
-    <div class="private-care-modal" onClick="{{ dismissPrivateCareModal }}" role="dialog" aria-modal="true" aria-labelledby="private-care-title">
-      <div class="private-care-card" onClick="{{ keepPrivateCareModalOpen }}">
+    <div class="private-care-modal" role="dialog" aria-modal="true" aria-labelledby="private-care-title">
+      <button class="private-care-backdrop" type="button" onClick="{{ dismissPrivateCareModal }}" aria-label="Fechar popup"></button>
+      <div class="private-care-card">
         <button class="private-care-close" type="button" onClick="{{ dismissPrivateCareModal }}" aria-label="Fechar popup">×</button>
         <span style="display:block; color:#cda44e; letter-spacing:2.2px; font-size:11px; font-weight:600; text-transform:uppercase; margin:0 42px 14px 0;">INFORMAÇÃO SOBRE O ATENDIMENTO</span>
         <h2 id="private-care-title" style="font-family:'Clash Display',sans-serif; font-weight:600; font-size:clamp(22px,3.4vw,29px); line-height:1.12; margin:0 0 14px; color:#f2ede2;">Atendimento particular</h2>
         <p style="margin:0 0 18px; color:#cfc6b6; font-size:clamp(14.5px,1.8vw,16px); line-height:1.55;">Para oferecer um cuidado verdadeiramente individualizado, com tempo, atenção e planejamento em cada etapa, a Exacta Odontologia realiza atendimentos exclusivamente particulares.</p>
         <p class="private-care-highlight" style="margin:0 0 24px; color:#cda44e; font-size:clamp(13px,1.45vw,14px); line-height:1.4; font-weight:600;">Não trabalhamos com planos odontológicos ou convênios.</p>
-        <a class="private-care-button sellbot-wpp-open" href="{{ waLink }}" onClick="{{ dismissPrivateCareModal }}" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; background:#cda44e; color:#060504; font-weight:700; font-size:15px; padding:13px 20px; border-radius:2px;">Entendi, quero agendar</a>
+        <a class="private-care-button sellbot-wpp-open" href="{{ waLink }}" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; background:#cda44e; color:#060504; font-weight:700; font-size:15px; padding:13px 20px; border-radius:2px;">Entendi, quero agendar</a>
       </div>
     </div>
   </sc-if>
@@ -604,10 +606,6 @@ class Component extends DCLogic {
     this.setState({ showPrivateCareModal: false });
   }
 
-  keepPrivateCareModalOpen(event) {
-    event.stopPropagation();
-  }
-
   renderVals() {
     const faq = FAQ_DATA.map((item, i) => ({
       idx: String(i + 1).padStart(2, '0'),
@@ -649,7 +647,6 @@ class Component extends DCLogic {
       faq,
       showPrivateCareModal: this.state.showPrivateCareModal,
       dismissPrivateCareModal: () => this.dismissPrivateCareModal(),
-      keepPrivateCareModalOpen: (event) => this.keepPrivateCareModalOpen(event),
     };
   }
 }
