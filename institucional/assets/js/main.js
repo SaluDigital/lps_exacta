@@ -112,7 +112,7 @@
   /* ---------------- Galeria ampliada ---------------- */
   (function () {
     var box = document.getElementById('lightbox');
-    var items = Array.prototype.slice.call(document.querySelectorAll('[data-gallery] [data-full]'));
+    var items = []; // fotos do grupo aberto (cada [data-gallery] é um grupo)
     var img = box.querySelector('img');
     var current = 0, last = null, x0 = null;
     function show(i) {
@@ -125,9 +125,11 @@
       document.body.style.overflow = '';
       if (last) last.focus();
     }
-    items.forEach(function (el, i) {
+    document.querySelectorAll('[data-gallery] [data-full]').forEach(function (el) {
       el.addEventListener('click', function () {
-        last = el; show(i); box.hidden = false;
+        items = Array.prototype.slice.call(el.closest('[data-gallery]').querySelectorAll('[data-full]'));
+        box.querySelectorAll('.lightbox__nav').forEach(function (n) { n.hidden = items.length < 2; });
+        last = el; show(items.indexOf(el)); box.hidden = false;
         document.body.style.overflow = 'hidden';
         box.querySelector('.lightbox__close').focus();
       });
